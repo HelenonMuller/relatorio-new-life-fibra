@@ -353,16 +353,16 @@ function main(){(function theme(){const root=document.documentElement;let t=null
   const shr=(x,tot)=>x!=null&&tot?`<span class="share">${pct(x/tot*100)} do total</span>`:'';
   const grid=(cls,t,c,p,v,ins,pg,sh)=>{sh=sh||{};return `<div class="board ${cls}" role="group" aria-label="Resumo">
     <div class="inv"><span class="num">${brl(t)}</span><small>investido</small></div>
-    <div class="grp"><div><span class="num">${int(c)}</span><small>conversas (leads)</small></div><div class="cost"><span class="num">${brl(p)}</span><small>custo por conversa</small></div></div>
-    <div class="grp"><div class="main"><span class="num">${v!=null?int(v):'–'}</span><small>vendas (adesões)</small>${shr(v,sh.v)}</div><div class="cost"><span class="num">${v?brl(t/v):'–'}</span><small>custo por venda</small></div></div>
-    <div class="grp"><div class="main"><span class="num">${ins!=null?int(ins):'–'}</span><small>instalados</small>${shr(ins,sh.i)}</div><div class="cost"><span class="num">${ins?brl(t/ins):'–'}</span><small>custo por instalado</small></div></div>
-    <div class="grp"><div class="main"><span class="num">${pg!=null?int(pg):'–'}</span><small>vendas pagas</small>${shr(pg,sh.p)}</div><div class="cost"><span class="num">${pg?brl(t/pg):'–'}</span><small>custo por venda paga</small></div></div></div>`};
+    <div class="grp"><div><span class="num">${int(c)}</span><small>conversas (leads)</small></div>${sh.noCost?'':`<div class="cost"><span class="num">${brl(p)}</span><small>custo por conversa</small></div>`}</div>
+    <div class="grp"><div class="main"><span class="num">${v!=null?int(v):'–'}</span><small>vendas (adesões)</small>${shr(v,sh.v)}</div>${sh.noCost?'':`<div class="cost"><span class="num">${v?brl(t/v):'–'}</span><small>custo por venda</small></div>`}</div>
+    <div class="grp"><div class="main"><span class="num">${ins!=null?int(ins):'–'}</span><small>instalados</small>${shr(ins,sh.i)}</div>${sh.noCost?'':`<div class="cost"><span class="num">${ins?brl(t/ins):'–'}</span><small>custo por instalado</small></div>`}</div>
+    <div class="grp"><div class="main"><span class="num">${pg!=null?int(pg):'–'}</span><small>vendas pagas</small>${shr(pg,sh.p)}</div>${sh.noCost?'':`<div class="cost"><span class="num">${pg?brl(t/pg):'–'}</span><small>custo por venda paga</small></div>`}</div></div>`};
   const ltvBox=(v,pg,note,cls)=>`<div class="ltvboard ${cls}" role="group" aria-label="LTV estimado">
     <div><span class="ltv-l">LTV das adesões</span><b>${v!=null?brl(v*LTV1):'–'}</b><em>${v!=null?`${int(v)} adesões × R$ 109,90 × 12 meses`:''}</em></div>
     <div><span class="ltv-l">LTV vendas pagas</span><b>${pg!=null?brl(pg*LTV1):'–'}</b><em>${pg!=null?`${int(pg)} vendas pagas × R$ 109,90 × 12 meses${note?` (${note})`:''}`:(note||'')}</em></div>
     <p class="aviso">⚠ Valor aproximado com base no ticket de R$ 109,90</p></div>`;
   const trafBoard=(t,c,p,v,ins,pg,sh)=>`<div class="blabel traf"><b>Tráfego pago</b><span>vendas que vieram dos anúncios</span></div>`+grid('traf',t,c,p,v,ins,pg,sh)+ltvBox(v,pg,'','traf');
-  const board=(t,c,p,v,cpv,pg,note,ins)=>`<div class="blabel"><b>Resultado geral</b><span>todos os canais de venda</span></div>`+grid('',t,c,p,v,ins,pg)+`
+  const board=(t,c,p,v,cpv,pg,note,ins)=>`<div class="blabel"><b>Resultado geral</b><span>todos os canais de venda</span></div>`+grid('',t,c,p,v,ins,pg,{noCost:true})+`
   `+ltvBox(v,pg,note,'');
 
   function chart(){
