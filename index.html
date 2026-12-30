@@ -539,6 +539,8 @@ function main(){(function theme(){const root=document.documentElement;let t=null
       else ser.forEach(s=>{if(okv(s.vals[i]))max=Math.max(max,s.vals[i])});
     });
     if(okv(o.avg))max=Math.max(max,o.avg);
+    const ex=o.extra&&!dHide[o.id+':'+o.extra.key]?o.extra:null;
+    if(ex)ex.vals.forEach(v=>{if(okv(v))max=Math.max(max,v)});
     const T=ticks(max),top=T[T.length-1],y=v=>mt+ih-ih*v/top,slot=iw/n,base=mt+ih;
     let g='';
     T.forEach(t=>{g+=`<line x1="${ml}" x2="${W-mr}" y1="${y(t)}" y2="${y(t)}" class="dg"/><text x="${ml-8}" y="${y(t)+4}" class="dax" text-anchor="end">${short(t,o.fmt)}</text>`});
@@ -547,7 +549,8 @@ function main(){(function theme(){const root=document.documentElement;let t=null
     o.cats.forEach((c,i)=>{
       const x0=ml+slot*i,dim=o.hi&&o.hi!==c.key?' opacity=".35"':'';
       if(o.stacked){
-        const bw=Math.min(46,slot*.62),x=x0+(slot-bw)/2;let acc=0;
+        const bw=ex?Math.min(30,slot*.34):Math.min(46,slot*.62),x=ex?x0+slot/2+1.5:x0+(slot-bw)/2;let acc=0;
+        if(ex&&okv(ex.vals[i]))g+=bpath(x0+slot/2-1.5-bw,base,bw,ih*ex.vals[i]/top,4,ex.color,dim);
         const segs=ser.map(s=>okv(s.vals[i])&&s.vals[i]>0?s:null).filter(Boolean);
         segs.forEach((s,j)=>{const v=s.vals[i],h=ih*v/top,yb=y(acc)-(j?gap:0);g+=bpath(x,yb,bw,h-(j?gap:0),j===segs.length-1?4:0,s.color,dim);acc+=v});
       }else{
@@ -666,9 +669,10 @@ function main(){(function theme(){const root=document.documentElement;let t=null
           tip:i=>`<b>${esc(DATA[i].name)}</b>`+IS.filter(s=>s.vals[i]>0).map(s=>tipRow(s.color,s.label,brl(s.vals[i]))).join('')+tipRow('','Total',brl(DATA[i].total))}));
       // participação do tráfego
       const TS=[{key:'t',label:'Vieram dos anúncios',color:'var(--c1)',vals:DATA.map(x=>x.tv)},{key:'o',label:'Outros canais',color:'var(--c2)',vals:DATA.map(x=>okv(x.vendas)&&okv(x.tv)?Math.max(0,x.vendas-x.tv):null)}];
-      out+=card('De onde vieram as vendas','Vendas (adesões) de cada mês: tráfego pago e outros canais.','',
-        legend('orig',TS)+vbars({id:'orig',W,cats,fmt:'int',stacked:true,series:TS,aria:'Origem das vendas por mês',
-          tip:i=>{const x=DATA[i];return `<b>${esc(x.name)}</b>`+TS.map(s=>tipRow(s.color,s.label,fmtv(s.vals[i],'int'))).join('')+(okv(x.tv)&&x.vendas?tipRow('','Parte do tráfego',pct(x.tv/x.vendas*100)):'')}}));
+      const LX={key:'l',label:'Leads gerados',color:'var(--c4)',vals:DATA.map(x=>x.noAds?null:x.conv)};
+      out+=card('De onde vieram as vendas','Leads gerados (verde) ao lado das vendas (adesões) de cada mês: tráfego pago e outros canais.','',
+        legend('orig',[LX,...TS])+vbars({id:'orig',W,cats,fmt:'int',stacked:true,series:TS,extra:LX,aria:'Leads e origem das vendas por mês',
+          tip:i=>{const x=DATA[i];return `<b>${esc(x.name)}</b>`+tipRow(LX.color,LX.label,fmtv(LX.vals[i],'int'))+TS.map(s=>tipRow(s.color,s.label,fmtv(s.vals[i],'int'))).join('')+tipRow('','Total de vendas',fmtv(x.vendas,'int'))+(okv(x.tv)&&x.vendas?tipRow('','Parte do tráfego',pct(x.tv/x.vendas*100)):'')}}));
     }else{
       // funil do mês
       const v=mvm(m,'vendas',dMode),i=mvm(m,'inst',dMode),p=mvm(m,'pagos',dMode),L=m.noAds?null:m.conv;
